@@ -57,15 +57,16 @@ namespace SystemAdmin.Helper
             return result;
         }
 
-        public async Task<IEnumerable<ParentEvent>> GetAllAuditsAsync()
+        public async Task<IEnumerable<ParentEvent>> GetAllAuditsAsync(string sortColumn = "CreationTime", string sortDirection = "DESC")
         {
             try
             {
                 await StartConnectionAsync();
 
-                // Call the method exposed in the StatusHub
-                var contentList = await _hubConnection.InvokeAsync<IEnumerable<Content>>("GetAllAudits");
+                // Call the method exposed in the StatusHub with sorting parameters
+                var contentList = await _hubConnection.InvokeAsync<IEnumerable<Content>>("GetAllAudits", sortColumn, sortDirection);
                 await StopConnectionAsync();
+
                 return contentList.Select(content => new ParentEvent
                 {
                     EventId = content.EventId,
@@ -84,12 +85,12 @@ namespace SystemAdmin.Helper
             }
         }
 
-        public async Task<IntegrationEventContent> GetIntegrationEventContentAsync()
+        public async Task<IntegrationEventContent> GetIntegrationEventContentAsync(string sortColumn = "CreationTime", string sortDirection = "DESC")
         {
             try
             {
-                // Fetch all audits using GetAllAuditsAsync
-                var audits = await GetAllAuditsAsync();
+                // Fetch all data using GetAllAuditsAsync with sorting parameters
+                var audits = await GetAllAuditsAsync(sortColumn, sortDirection);
 
                 // Transform into IntegrationEventContent
                 var integrationEventContent = new IntegrationEventContent

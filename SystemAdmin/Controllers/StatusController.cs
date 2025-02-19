@@ -43,19 +43,26 @@ namespace SystemAdmin.Controllers
 
                 // Sorting parameters
                 var sortColumnIndex = int.Parse(request["order[0][column]"].FirstOrDefault() ?? "0");
-                var sortColumnName = request[$"columns[{sortColumnIndex}][data]"].FirstOrDefault() ?? "ParentEvent.CreationTime";
+                var sortColumnName = request[$"columns[{sortColumnIndex}][data]"].FirstOrDefault() ?? "creationTime";
+
+                // Remove "ParentEvent." prefix if it exists
+                if (sortColumnName.StartsWith("parentEvent."))
+                {
+                    sortColumnName = sortColumnName.Substring("ParentEvent.".Length);
+                }
+
                 var sortDirection = request["order[0][dir]"].FirstOrDefault() ?? "asc";
 
                 // Calculate page number for the API (DataTables uses start/length)
                 var pageNumber = (start / length) + 1;
                 // Construct the API URL with query parameters
                 var queryParams = new List<string>
-                {
-                    $"pageSize={length}",
-                    $"pageNumber={pageNumber}",
-                    $"sortColumn={Uri.EscapeDataString(sortColumnName)}",
-                    $"sortDirection={Uri.EscapeDataString(sortDirection)}"
-                };
+                                  {
+                                      $"pageSize={length}",
+                                      $"pageNumber={pageNumber}",
+                                      $"sortColumn={Uri.EscapeDataString(sortColumnName)}",
+                                      $"sortDirection={Uri.EscapeDataString(sortDirection)}"
+                                  };
                 if (!string.IsNullOrEmpty(searchValue))
                     queryParams.Add($"searchTerm={Uri.EscapeDataString(searchValue)}");
 
@@ -65,7 +72,8 @@ namespace SystemAdmin.Controllers
                 if (!string.IsNullOrEmpty(endDateStr))
                     queryParams.Add($"endDate={Uri.EscapeDataString(endDateStr)}");
 
-                var apiResponse = await _statusHubClient.GetIntegrationEventContentAsync();
+                // Fetch data from the API with sorting parameters
+                var apiResponse = await _statusHubClient.GetIntegrationEventContentAsync(sortColumnName, sortDirection);
 
                 // Apply search functionality (case-insensitive)
                 if (!string.IsNullOrEmpty(searchValue))
@@ -113,12 +121,6 @@ namespace SystemAdmin.Controllers
                             RelatedEvents = relatedEvents
                         };
                     }).ToList();
-
-                // Apply sorting to the grouped data
-                groupedData = (sortDirection == "asc"
-                    ? groupedData.OrderBy(item => GetPropertyValue(item, sortColumnName))
-                    : groupedData.OrderByDescending(item => GetPropertyValue(item, sortColumnName)))
-                    .ToList();
 
                 // Apply pagination
                 var paginatedData = groupedData.Skip(start).Take(length).ToList();
