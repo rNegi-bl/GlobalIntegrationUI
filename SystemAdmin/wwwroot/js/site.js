@@ -13,6 +13,28 @@
 var connection;
 var serverBaseUrl = "";
 var serviceStatus = "Running";
+var statusReloadTimer;
+
+function statusTable() {
+    var candidates = [window.jQuery, window.$];
+    for (var i = 0; i < candidates.length; i++) {
+        var candidate = candidates[i];
+        if (candidate && candidate.fn && candidate.fn.dataTable && candidate.fn.dataTable.isDataTable("#tblData")) {
+            return candidate("#tblData").DataTable();
+        }
+    }
+    return null;
+}
+
+function scheduleStatusReload() {
+    clearTimeout(statusReloadTimer);
+    statusReloadTimer = setTimeout(function () {
+        var table = statusTable();
+        if (table) {
+            table.ajax.reload(null, false);
+        }
+    }, 300);
+}
 function initiateSignalRConnection(baseUrl) {
 
     connection = new signalR.HubConnectionBuilder().withUrl(baseUrl + "/statusHub").build();
@@ -26,10 +48,8 @@ function initiateSignalRConnection(baseUrl) {
     connection.on("SendStatusUpdate", (identifier, jsonAuditString) => {
         console.log("SendStatusUpdate event received identifier:" + identifier + " json: " + jsonAuditString);
         try {
-            var jsonObject = JSON.parse(jsonAuditString);
-            console.log("Parsed object:", jsonObject);
-            updateTable(identifier, jsonObject);
-            incrementPagedAndTotalDataCount();
+            JSON.parse(jsonAuditString);
+            scheduleStatusReload();
         } catch (error) {
             console.error("Error parsing JSON:", error);
         }
@@ -107,8 +127,12 @@ function updateTable(identifier, dataArray, isInitialConnection) {
 
         // Check if row exists for the given identifier
         let existingRow = document.querySelector(`tbody tr[data-identifier='${identifier}']`);
+        var colorClass = window.gatewayEventRowClass ? gatewayEventRowClass(eventName) : "";
         if (existingRow) {
-            // Update the existing row
+            existingRow.classList.remove("event-blue", "event-orange", "event-green");
+            if (colorClass) {
+                existingRow.classList.add(colorClass);
+            }
             existingRow.innerHTML = `
             <td>${title}</td>
             <td>${author}</td>
@@ -121,6 +145,9 @@ function updateTable(identifier, dataArray, isInitialConnection) {
             // Add a new row if not exists
             let newRow = table.insertRow(-1);
             newRow.setAttribute("data-identifier", identifier);
+            if (colorClass) {
+                newRow.classList.add(colorClass);
+            }
             newRow.innerHTML = `
             <td>${title}</td>
             <td>${author}</td>

@@ -107,11 +107,14 @@ namespace SystemAdmin.Controllers
                     .GroupBy(item => item.Identifier) // Grouping by Identifier
                     .Select(group =>
                     {
-                        var parentEvent = group.FirstOrDefault()?.ParentEvent; // Get the ParentEvent
-                        var relatedEvents = group.Skip(1).Select(item => new
+                        var ordered = group
+                            .OrderByDescending(item => DateTime.TryParse(item.ParentEvent?.CreationTime, out var created) ? created : DateTime.MinValue)
+                            .ToList();
+                        var parentEvent = ordered.FirstOrDefault()?.ParentEvent;
+                        var relatedEvents = ordered.Skip(1).Select(item => new
                         {
                             item.Identifier,
-                            ParentEvent = item.ParentEvent // These are the related events
+                            ParentEvent = item.ParentEvent
                         }).ToList();
 
                         return new
@@ -120,7 +123,9 @@ namespace SystemAdmin.Controllers
                             ParentEvent = parentEvent,
                             RelatedEvents = relatedEvents
                         };
-                    }).ToList();
+                    })
+                    .OrderByDescending(row => DateTime.TryParse(row.ParentEvent?.CreationTime, out var created) ? created : DateTime.MinValue)
+                    .ToList();
 
                 // Apply pagination
                 var paginatedData = groupedData.Skip(start).Take(length).ToList();
@@ -129,8 +134,8 @@ namespace SystemAdmin.Controllers
                 var jsonData = new
                 {
                     draw = draw ?? "0",
-                    recordsFiltered = apiResponse?.TotalRecords ?? 0,
-                    recordsTotal = apiResponse?.TotalRecords ?? 0,
+                    recordsFiltered = groupedData?.Count ?? 0,
+                    recordsTotal = groupedData?.Count ?? 0,
                     data = paginatedData
                 };
 

@@ -5,19 +5,9 @@
     ViewData["Title"] = "Status Tree";
 }
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>@ViewData["Title"]</title>
-    @* <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"> *@
-    @* <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.css"> *@
-    @* <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"> *@
-    @* <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap.css"> *@
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-
-
-    <style>
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
         /* General Page Styling */
         body {
             font-family: Arial, sans-serif;
@@ -52,10 +42,6 @@
             background-color: #007bff !important;
             color: white !important;
             font-weight: bold;
-        }
-
-        table.dataTable > tbody > tr {
-            background-color: darkcyan;
         }
 
         /* Accordion Styling */
@@ -148,8 +134,6 @@
             color: #ffffff; /* White text */
         }
     </style>
-</head>
-<body>
     <div class="header">
         <h1>Gateway Monitoring Services</h1>
         <button class="toggle-btn" id="toggleBtn">
@@ -212,7 +196,7 @@
 
     <textarea hidden id="baseUrl">@ViewData["baseUrl"]</textarea>
 
-    @section scripts {
+    @section Scripts {
         <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
         <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
@@ -239,5 +223,3 @@
             initiateSignalRConnection(connectionBaseUrl);
         </script>
     }
-</body>
-</html>

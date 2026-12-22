@@ -1,4 +1,28 @@
-﻿jQuery.noConflict();
+﻿function applyEventRowColor(row, eventName) {
+    var colorClass = gatewayEventRowClass(eventName);
+    $(row).removeClass('event-blue event-orange event-green');
+    if (colorClass) {
+        $(row).addClass(colorClass);
+    }
+}
+
+jQuery.noConflict();
+
+function gatewayEventRowClass(eventName) {
+    if (!eventName) {
+        return "";
+    }
+    if (eventName.indexOf("Published") !== -1) {
+        return "event-green";
+    }
+    if (eventName.indexOf("Reciev") !== -1 || eventName.indexOf("Receiv") !== -1) {
+        return "event-orange";
+    }
+    if (eventName.indexOf("Submitted") !== -1) {
+        return "event-blue";
+    }
+    return "";
+}
 
 $(document).ready(function () {
     if (!$.fn.DataTable) {
@@ -49,25 +73,13 @@ $(document).ready(function () {
         createdRow: function (row, data) {
             $(row).addClass('row-accordion');
         },
-        columnDefs: [
-            {
-                targets: [4],
-                visible: false
-            }
-        ],
-        // Highlight rows based on the value of 'eventName'
         rowCallback: function (row, data) {
-
-            // Ensure that parentEvent exists before trying to access its properties
-            if (data.parentEvent && data.parentEvent.eventName) {
-                if (data.parentEvent.eventName.includes('NewRsiMessagePublished.IntegrationEvent')) {
-                    $(row).addClass('event-green');
-                } else if (data.parentEvent.eventName.includes('NewRsiMessageReceived.IntegrationEvent')) {
-                    $(row).addClass('event-orange');
-                } else if (data.parentEvent.eventName.includes('NewRsiMessageSubmitted.IntegrationEvent')) {
-                    $(row).addClass('event-blue');
-                }
-            }
+            applyEventRowColor(row, data.parentEvent && data.parentEvent.eventName);
+        },
+        drawCallback: function () {
+            $('#tblData tbody tr').each(function () {
+                applyEventRowColor(this, $(this).children('td').eq(4).text());
+            });
         }
     });
 
@@ -89,11 +101,14 @@ $(document).ready(function () {
                 relatedEvents.forEach(function (event, index) {
                     var formattedEventName = event.parentEvent.eventName ? event.parentEvent.eventName.split('.').slice(0, -1).join('.') : '';
                     // Determine background color based on EventName
-                    var headerBackgroundColor = '#93979b'; // Default gray
-                    if (event.parentEvent.eventName.includes('NewRsiMessageReceived.IntegrationEvent')) {
-                        headerBackgroundColor = '#fd7e14'; // Orange
-                    } else if (event.parentEvent.eventName.includes('NewRsiMessageSubmitted.IntegrationEven')) {
-                        headerBackgroundColor = '#007bff'; // Blue
+                    var headerBackgroundColor = '#93979b';
+                    var eventColor = gatewayEventRowClass(event.parentEvent.eventName);
+                    if (eventColor === 'event-orange') {
+                        headerBackgroundColor = '#fd7e14';
+                    } else if (eventColor === 'event-blue') {
+                        headerBackgroundColor = '#007bff';
+                    } else if (eventColor === 'event-green') {
+                        headerBackgroundColor = '#28a745';
                     }
                     childContent += `
             <div class="accordion-item">

@@ -64,7 +64,7 @@ namespace SystemAdmin.Helper
                 await StartConnectionAsync();
 
                 // Call the method exposed in the StatusHub with sorting parameters
-                var contentList = await _hubConnection.InvokeAsync<IEnumerable<Content>>("GetAllAudits", sortColumn, sortDirection);
+                var contentList = await _hubConnection.InvokeAsync<IEnumerable<Content>>("GetAllAudits", sortColumn, sortDirection, 1, 500);
                 await StopConnectionAsync();
 
                 return contentList.Select(content => new ParentEvent
